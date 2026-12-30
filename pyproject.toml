@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "epunchecker"
+version = "5.4.0"
+description = "A Python EPUB 3 and EPUB 2 validator compatible with EPUBCheck 5.4.0"
+readme = "README.md"
+requires-python = ">=3.11"
+license = {file = "LICENSE"}
+authors = [{name = "Hajime Nakagami"}]
+classifiers = [
+  "Programming Language :: Python :: 3",
+  "License :: OSI Approved :: BSD License",
+  "Topic :: Text Processing :: Markup :: XML",
+]
+
+[project.urls]
+"Project" = "https://github.com/nakagami/epubchecker/"
+
+[project.scripts]
+epubchecker = "epubchecker.cli:main"
+epunchecker = "epubchecker.cli:main"
+
+[tool.setuptools.package-data]
+epubchecker = ["data/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+

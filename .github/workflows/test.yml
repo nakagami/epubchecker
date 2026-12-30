@@ -1,0 +1,61 @@
+name: Test
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.12", "3.13", "3.14", "3.15"]
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+
+      - name: Install package
+        run: python -m pip install .
+
+      - name: Run tests
+        run: python -m unittest discover -s tests -v
+
+  java-compatibility:
+    runs-on: ubuntu-latest
+    env:
+      EPUBCHECK_VERSION: "5.4.0"
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+          cache: pip
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Install EPUBCheck 5.4.0 and package
+        run: |
+          curl --fail --location --output /tmp/epubcheck.zip \
+            "https://github.com/w3c/epubcheck/releases/download/v${EPUBCHECK_VERSION}/epubcheck-${EPUBCHECK_VERSION}.zip"
+          unzip -q /tmp/epubcheck.zip -d /tmp/epubcheck
+          EPUBCHECK_JAR="/tmp/epubcheck/epubcheck-${EPUBCHECK_VERSION}/epubcheck.jar"
+          java -jar "$EPUBCHECK_JAR" --version | grep -F "EPUBCheck v${EPUBCHECK_VERSION}"
+          echo "EPUBCHECK_JAR=$EPUBCHECK_JAR" >> "$GITHUB_ENV"
+          python -m pip install .
+
+      - name: Compare Java and Python validation
+        run: python -m unittest discover -s tests -p 'test_java_compatibility.py' -v
