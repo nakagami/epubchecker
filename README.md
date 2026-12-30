@@ -3,7 +3,7 @@
 A pure-Python EPUB validator implementing the common validation behavior and
 command-line interface of EPUBCheck 5.4.0.
 
-The package installs both `epubchecker` and `epunchecker` commands. English
+The package installs the `epubchecker` command. English
 messages use EPUBCheck diagnostic IDs and wording from EPUBCheck 5.4.0.
 
 Python 3.11 or newer is required. The validator has no runtime dependencies.
@@ -17,7 +17,6 @@ Usage: epubchecker [options] file
 
 ```console
 epubchecker book.epub
-epunchecker book.epub
 ```
 
 The exit status is `0` when no errors are found and `1` when errors are found.
